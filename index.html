@@ -1,1 +1,403 @@
-https://script.google.com/macros/s/AKfycbwm07RcjZmfCFWtDn7hdverIjyP9kMD_xA1vba6hT6-uHFLuaBc0VTZ8vDDVlqFLsUZ/exec
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPA Publisher Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .login-box {
+      max-width: 420px;
+      margin: 60px auto;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    button {
+      margin-top: 14px;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #061220;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+      margin-top: 0;
+    }
+    button.small { padding: 7px 11px; font-size: 12px; margin-top: 0; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .stat-value { font-size: 28px; font-weight: 800; margin-top: 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      word-break: break-word;
+    }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pending { background: rgba(245, 158, 11, .18); color: #fcd34d; }
+    .approved { background: rgba(34, 197, 94, .18); color: #86efac; }
+    .rejected, .hold { background: rgba(239, 68, 68, .18); color: #fca5a5; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: var(--card-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .msg { margin-top: 10px; font-size: 13px; color: #fca5a5; }
+    .hidden { display: none; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- LOGIN -->
+    <div id="loginView" class="card login-box">
+      <h2>Publisher Login</h2>
+      <p class="muted">Apne Publisher ID aur password se sign in karein.</p>
+      <label for="pubId">Publisher ID</label>
+      <input id="pubId" type="text" placeholder="e.g. P101" value="P101" />
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Enter password" />
+      <button id="loginBtn" type="button">Login</button>
+      <div id="loginMsg" class="msg"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashView" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1 id="welcomeTitle">Publisher Dashboard</h1>
+          <div class="muted" id="pubMeta"></div>
+        </div>
+        <div class="row-actions">
+          <button id="refreshBtn" class="secondary small" type="button">Refresh</button>
+          <button id="logoutBtn" class="secondary small" type="button">Logout</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="stat-label">Total Clicks</div>
+          <div class="stat-value" id="statClicks">0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Conversions</div>
+          <div class="stat-value" id="statConvs">0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Pending Payout</div>
+          <div class="stat-value" id="statPending">$0.00</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Approved Payout</div>
+          <div class="stat-value" id="statApproved">$0.00</div>
+        </div>
+      </div>
+
+      <!-- TRACKING LINK GENERATOR -->
+      <div class="card">
+        <h3>Tracking Link Generator</h3>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 10px;">
+          <div>
+            <label for="offerSelect">Select Offer</label>
+            <select id="offerSelect"></select>
+          </div>
+          <div>
+            <label for="sub1Input">Sub1 (Ad / Campaign Tag)</label>
+            <input id="sub1Input" type="text" value="test_ad1" />
+          </div>
+        </div>
+        <div class="mono" id="trackingUrlBox"></div>
+        <div class="row-actions" style="margin-top: 10px;">
+          <button id="copyTrackBtn" class="small" type="button">Copy Tracking URL</button>
+          <span id="copyMsg" class="muted"></span>
+        </div>
+      </div>
+
+      <!-- S2S POSTBACK TEMPLATE -->
+      <div class="card">
+        <h3>S2S Postback Template</h3>
+        <p class="muted">Advertiser / network panel mein yeh postback URL set karein:</p>
+        <div class="mono" id="postbackBox"></div>
+      </div>
+
+      <!-- OFFERS -->
+      <div class="card">
+        <h3>Available Offers</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Offer</th>
+                <th>Payout</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="offersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CONVERSIONS -->
+      <div class="card">
+        <h3>Recent Conversions</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Click ID</th>
+                <th>Offer</th>
+                <th>Sub1</th>
+                <th>Payout</th>
+                <th>CTIT (s)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="convsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwm07RcjZmfCFWtDn7hdverIjyP9kMD_xA1vba6hT6-uHFLuaBc0VTZ8vDDVlqFLsUZ/exec";
+
+    let session = JSON.parse(localStorage.getItem("cpa_pub_session") || "null");
+    let offersCache = [];
+
+    const el = (id) => document.getElementById(id);
+
+    async function apiGet(params) {
+      const url = new URL(SCRIPT_URL);
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+      const res = await fetch(url.toString(), { cache: "no-store" });
+      return res.json();
+    }
+
+    function money(v) {
+      const n = Number(v || 0);
+      return "$" + n.toFixed(2);
+    }
+
+    function badgeClass(status) {
+      const s = String(status || "").toLowerCase();
+      if (s.includes("approv")) return "approved";
+      if (s.includes("pend")) return "pending";
+      return "rejected";
+    }
+
+    function updateTrackingUrl() {
+      if (!session) return;
+      const offerId = el("offerSelect").value || "101";
+      const sub1 = encodeURIComponent(el("sub1Input").value.trim() || "test_ad1");
+      const url = `${SCRIPT_URL}?action=click&offer_id=${encodeURIComponent(offerId)}&pub_id=${encodeURIComponent(session.pub_id)}&sub1=${sub1}`;
+      el("trackingUrlBox").textContent = url;
+    }
+
+    function renderDashboard(data) {
+      const pub = data.publisher || {};
+      const stats = data.stats || {};
+      const offers = data.offers || [];
+      const convs = data.conversions || [];
+
+      offersCache = offers;
+
+      el("welcomeTitle").textContent = `Welcome, ${pub.name || session.pub_id}`;
+      el("pubMeta").textContent = `ID: ${session.pub_id} • Status: ${pub.status || "Active"}`;
+
+      el("statClicks").textContent = stats.clicks ?? 0;
+      el("statConvs").textContent = stats.conversions ?? 0;
+      el("statPending").textContent = money(stats.pending_payout ?? 0);
+      el("statApproved").textContent = money(stats.approved_payout ?? 0);
+
+      const pbTemplate = pub.postback_url || `${SCRIPT_URL}?action=postback&click_id={click_id}`;
+      el("postbackBox").textContent = pbTemplate;
+
+      // Offers select + table
+      el("offerSelect").innerHTML = offers.length
+        ? offers.map(o => `<option value="${o.offer_id}">${o.offer_id} — ${o.name || "Offer"} (${money(o.payout)})</option>`).join("")
+        : `<option value="101">101 — Default Offer</option>`;
+
+      el("offersBody").innerHTML = offers.length
+        ? offers.map(o => `
+            <tr>
+              <td>${o.offer_id || ""}</td>
+              <td>${o.name || ""}</td>
+              <td>${money(o.payout)}</td>
+              <td><span class="badge ${badgeClass(o.status || "active")}">${o.status || "Active"}</span></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" class="muted">No offers found.</td></tr>`;
+
+      // Conversions table
+      el("convsBody").innerHTML = convs.length
+        ? convs.map(c => `
+            <tr>
+              <td>${c.timestamp || ""}</td>
+              <td class="mono" style="padding:4px 8px;">${c.click_id || ""}</td>
+              <td>${c.offer_id || ""}</td>
+              <td>${c.sub1 || ""}</td>
+              <td>${money(c.payout)}</td>
+              <td>${c.ctit_sec ?? ""}</td>
+              <td><span class="badge ${badgeClass(c.status)}">${c.status || "Pending"}</span></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="7" class="muted">No conversions yet.</td></tr>`;
+
+      updateTrackingUrl();
+    }
+
+    async function loadDashboard() {
+      if (!session) return;
+      try {
+        const data = await apiGet({
+          action: "dashboard",
+          pub_id: session.pub_id,
+          token: session.token || ""
+        });
+        if (data.status === "error") {
+          // Fallback if Apps Script uses simpler publisher stats action
+          const fallback = await apiGet({ action: "stats", pub_id: session.pub_id });
+          if (fallback.status === "error") {
+            el("pubMeta").textContent = "Backend dashboard endpoint pending — stats/clicks verified in Sheet.";
+            updateTrackingUrl();
+            return;
+          }
+          renderDashboard(fallback);
+          return;
+        }
+        renderDashboard(data);
+      } catch (err) {
+        el("pubMeta").textContent = "Unable to load dashboard data right now.";
+        updateTrackingUrl();
+      }
+    }
+
+    el("loginBtn").addEventListener("click", async () => {
+      const pub_id = el("pubId").value.trim();
+      const password = el("password").value.trim();
+      el("loginMsg").textContent = "";
+
+      if (!pub_id || !password) {
+        el("loginMsg").textContent = "Publisher ID aur password dono zaroori hain.";
+        return;
+      }
+
+      try {
+        const data = await apiGet({ action: "login", pub_id, password });
+        if (data.status === "success" || data.ok) {
+          session = { pub_id, token: data.token || "", name: data.name || pub_id };
+          localStorage.setItem("cpa_pub_session", JSON.stringify(session));
+          el("loginView").classList.add("hidden");
+          el("dashView").classList.remove("hidden");
+          await loadDashboard();
+        } else {
+          el("loginMsg").textContent = data.message || data.msg || "Invalid credentials.";
+        }
+      } catch (e) {
+        el("loginMsg").textContent = "Network error. Apps Script deployment check karein.";
+      }
+    });
+
+    el("refreshBtn").addEventListener("click", loadDashboard);
+    el("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("cpa_pub_session");
+      session = null;
+      el("dashView").classList.add("hidden");
+      el("loginView").classList.remove("hidden");
+    });
+
+    el("offerSelect").addEventListener("change", updateTrackingUrl);
+    el("sub1Input").addEventListener("input", updateTrackingUrl);
+
+    el("copyTrackBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(el("trackingUrlBox").textContent);
+      el("copyMsg").textContent = "Copied!";
+      setTimeout(() => (el("copyMsg").textContent = ""), 1500);
+    });
+
+    if (session) {
+      el("loginView").classList.add("hidden");
+      el("dashView").classList.remove("hidden");
+      loadDashboard();
+    }
+  </script>
+</body>
+</html>
