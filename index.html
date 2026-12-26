@@ -1,403 +1,366 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CPA Publisher Dashboard</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Publisher Portal</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --border: #334155;
+    :root{
+      --bg:#f4f7f5;--panel:#ffffff;--card:#ffffff;--line:#e2e8e5;--txt:#0f172a;--muted:#64748b;
+      --green:#16a34a;--green-soft:#dcfce7;--shadow:0 4px 18px rgba(15,23,42,.05);
+      --blue:#2563eb;--purple:#9333ea;--amber:#eab308;--red:#ef4444;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+    body.dark{
+      --bg:#0b1116;--panel:#111922;--card:#15202b;--line:#243342;--txt:#e6edf3;--muted:#8fa1b3;
+      --green:#22c55e;--green-soft:rgba(34,197,94,.16);--shadow:0 6px 24px rgba(0,0,0,.35);
     }
-    .wrap {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 24px 16px 56px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 18px;
-    }
-    .login-box {
-      max-width: 420px;
-      margin: 60px auto;
-    }
-    h1, h2, h3 { margin: 0 0 10px; }
-    .muted { color: var(--muted); font-size: 14px; }
-    label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
-    input, select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 14px;
-    }
-    button {
-      margin-top: 14px;
-      padding: 11px 16px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #061220;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    button.secondary {
-      background: #334155;
-      color: var(--text);
-      margin-top: 0;
-    }
-    button.small { padding: 7px 11px; font-size: 12px; margin-top: 0; }
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-    .stat-value { font-size: 28px; font-weight: 800; margin-top: 4px; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      word-break: break-word;
-    }
-    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .pending { background: rgba(245, 158, 11, .18); color: #fcd34d; }
-    .approved { background: rgba(34, 197, 94, .18); color: #86efac; }
-    .rejected, .hold { background: rgba(239, 68, 68, .18); color: #fca5a5; }
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      background: var(--card-2);
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      overflow-x: auto;
-    }
-    .msg { margin-top: 10px; font-size: 13px; color: #fca5a5; }
-    .hidden { display: none; }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh}
+    .sidebar{width:248px;background:var(--panel);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh;overflow:auto}
+    .logo{font-weight:900;font-size:20px;letter-spacing:.6px;color:var(--green);padding:4px 10px 14px}
+    .sec{font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--muted);padding:10px 12px 4px;text-transform:uppercase}
+    .nav-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:0;background:transparent;color:var(--txt);border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;text-align:left}
+    .nav-btn:hover{background:var(--bg)}
+    .nav-btn.active{background:var(--green);color:#fff;font-weight:600}
+    .sub{padding-left:24px;display:none;flex-direction:column;gap:2px}
+    .sub.open{display:flex}
+    .sub button{padding:7px 10px;font-size:13px;color:var(--muted);border-radius:8px}
+    .sub button.active,.sub button:hover{color:var(--green);background:var(--green-soft)}
+    .mgr{margin-top:auto;border-top:1px solid var(--line);padding:14px 10px 4px;display:flex;align-items:center;gap:10px}
+    .avatar{width:38px;height:38px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-weight:800}
+    .main{flex:1;display:flex;flex-direction:column;min-width:0}
+    .topbar{height:64px;background:var(--panel);border-bottom:1px solid var(--line);padding:0 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+    .top-right{display:flex;align-items:center;gap:14px}
+    .bal-pill{background:var(--green-soft);color:var(--green);font-weight:700;padding:6px 12px;border-radius:999px;font-size:13px}
+    .icon-btn{border:1px solid var(--line);background:var(--panel);color:var(--txt);width:36px;height:36px;border-radius:50%;cursor:pointer}
+    .content{padding:22px 24px;max-width:1320px;width:100%;margin:0 auto}
+    .banner{background:var(--green-soft);border:1px solid rgba(22,163,74,.22);border-radius:16px;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}
+    .banner h2{margin:0;font-size:26px}
+    .banner span{color:var(--green)}
+    .warn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:12.5px;color:var(--muted);margin-bottom:18px;box-shadow:var(--shadow)}
+    .grid-4{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:14px;margin-bottom:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+    .kpi{display:flex;justify-content:space-between;align-items:center}
+    .kpi .lbl{font-size:12.5px;color:var(--muted)}
+    .kpi .val{font-size:26px;font-weight:800;margin-top:6px}
+    .kpi .chg{font-size:12px;color:var(--green);margin-top:4px}
+    .sq{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800}
+    .grid-2{display:grid;grid-template-columns:1fr 1.35fr;gap:16px;margin-bottom:18px}
+    .offer-row{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:10px;gap:10px}
+    .pill{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);font-weight:600}
+    .pill.pub{background:var(--green-soft);color:var(--green);border-color:transparent}
+    .btn{background:var(--green);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;text-decoration:none;font-size:13px}
+    .btn-outline{background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left}
+    th{color:var(--muted);font-size:12px;text-transform:uppercase}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    input{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+    .view{display:none}.view.active{display:block}
+    .empty{text-align:center;padding:44px 16px;color:var(--muted)}
+    @media(max-width:980px){.grid-4,.grid-2{grid-template-columns:1fr 1fr}}
+    @media(max-width:760px){body{flex-direction:column}.sidebar{width:100%;height:auto;position:static}.grid-4,.grid-2{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- LOGIN -->
-    <div id="loginView" class="card login-box">
-      <h2>Publisher Login</h2>
-      <p class="muted">Apne Publisher ID aur password se sign in karein.</p>
-      <label for="pubId">Publisher ID</label>
-      <input id="pubId" type="text" placeholder="e.g. P101" value="P101" />
-      <label for="password">Password</label>
-      <input id="password" type="password" placeholder="Enter password" />
-      <button id="loginBtn" type="button">Login</button>
-      <div id="loginMsg" class="msg"></div>
+  <aside class="sidebar">
+    <div class="logo">AFFNETWORK</div>
+    <div class="sec">Homepage</div>
+    <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+    <button class="nav-btn" data-view="offers">Offers</button>
+    <button class="nav-btn" data-view="campaigns">Bonus Campaigns</button>
+
+    <div class="sec">Apps</div>
+    <button class="nav-btn" data-toggle="repSub">Reports <span>▾</span></button>
+    <div class="sub" id="repSub">
+      <button data-view="reports" data-tab="clicks">Clicks</button>
+      <button data-view="reports" data-tab="conversions">Conversions</button>
+      <button data-view="reports" data-tab="offers">Offers</button>
+      <button data-view="reports" data-tab="subid">Sub ID</button>
+      <button data-view="reports" data-tab="country">Country</button>
+      <button data-view="reports" data-tab="reversed">Reversed</button>
     </div>
 
-    <!-- DASHBOARD -->
-    <div id="dashView" class="hidden">
-      <div class="topbar">
-        <div>
-          <h1 id="welcomeTitle">Publisher Dashboard</h1>
-          <div class="muted" id="pubMeta"></div>
-        </div>
-        <div class="row-actions">
-          <button id="refreshBtn" class="secondary small" type="button">Refresh</button>
-          <button id="logoutBtn" class="secondary small" type="button">Logout</button>
-        </div>
-      </div>
+    <button class="nav-btn" data-toggle="devSub">Developer <span>▾</span></button>
+    <div class="sub" id="devSub">
+      <button data-view="developer" data-tab="api">API</button>
+      <button data-view="developer" data-tab="postback">PostBack</button>
+    </div>
 
-      <div class="grid">
-        <div class="card">
-          <div class="stat-label">Total Clicks</div>
-          <div class="stat-value" id="statClicks">0</div>
-        </div>
-        <div class="card">
-          <div class="stat-label">Conversions</div>
-          <div class="stat-value" id="statConvs">0</div>
-        </div>
-        <div class="card">
-          <div class="stat-label">Pending Payout</div>
-          <div class="stat-value" id="statPending">$0.00</div>
-        </div>
-        <div class="card">
-          <div class="stat-label">Approved Payout</div>
-          <div class="stat-value" id="statApproved">$0.00</div>
-        </div>
-      </div>
+    <button class="nav-btn" data-view="billing">Billing</button>
+    <button class="nav-btn" data-view="referrals">Referrals</button>
 
-      <!-- TRACKING LINK GENERATOR -->
-      <div class="card">
-        <h3>Tracking Link Generator</h3>
-        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 10px;">
-          <div>
-            <label for="offerSelect">Select Offer</label>
-            <select id="offerSelect"></select>
-          </div>
-          <div>
-            <label for="sub1Input">Sub1 (Ad / Campaign Tag)</label>
-            <input id="sub1Input" type="text" value="test_ad1" />
-          </div>
-        </div>
-        <div class="mono" id="trackingUrlBox"></div>
-        <div class="row-actions" style="margin-top: 10px;">
-          <button id="copyTrackBtn" class="small" type="button">Copy Tracking URL</button>
-          <span id="copyMsg" class="muted"></span>
-        </div>
-      </div>
+    <div class="sec">User</div>
+    <button class="nav-btn" data-view="profile">Profile</button>
+    <button class="nav-btn" data-view="messages">Messages</button>
 
-      <!-- S2S POSTBACK TEMPLATE -->
-      <div class="card">
-        <h3>S2S Postback Template</h3>
-        <p class="muted">Advertiser / network panel mein yeh postback URL set karein:</p>
-        <div class="mono" id="postbackBox"></div>
-      </div>
-
-      <!-- OFFERS -->
-      <div class="card">
-        <h3>Available Offers</h3>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Offer</th>
-                <th>Payout</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="offersBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- CONVERSIONS -->
-      <div class="card">
-        <h3>Recent Conversions</h3>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Time</th>
-                <th>Click ID</th>
-                <th>Offer</th>
-                <th>Sub1</th>
-                <th>Payout</th>
-                <th>CTIT (s)</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="convsBody"></tbody>
-          </table>
-        </div>
+    <div class="mgr">
+      <div class="avatar">AM</div>
+      <div>
+        <div style="font-size:10px;color:var(--muted);font-weight:700">YOUR MANAGER</div>
+        <div id="mgrName" style="font-size:13px;font-weight:700">Account Manager</div>
       </div>
     </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div id="clock" style="font-size:13px;color:var(--green);font-weight:600"></div>
+      <div class="top-right">
+        <div class="bal-pill" id="topBal">$0.00</div>
+        <button class="icon-btn" id="themeBtn" title="Toggle theme">☾</button>
+        <button class="icon-btn" title="Notifications">🔔</button>
+        <button class="btn-outline" id="pubBadge">P101</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="view active" id="view-dashboard">
+        <div class="banner">
+          <div>
+            <h2>Welcome back, <span id="pubName">Publisher</span>! 👋</h2>
+            <div style="color:var(--muted);font-size:13px;margin-top:4px">Live performance synced with your backend.</div>
+          </div>
+          <button class="btn" onclick="goView('offers')">Explore Offers →</button>
+        </div>
+        <div class="warn">
+          <strong>Advance warning:</strong> Maintain clean, compliant traffic. Fraudulent leads or policy violations can result in payout holds or account suspension.
+        </div>
+        <div class="grid-4">
+          <div class="card kpi"><div><div class="lbl">Today's Revenue</div><div class="val" id="kRev">$0.00</div><div class="chg">+0%</div></div><div class="sq" style="background:var(--amber)">$</div></div>
+          <div class="card kpi"><div><div class="lbl">Today's Clicks</div><div class="val" id="kClk">0</div><div class="chg">+0%</div></div><div class="sq" style="background:var(--blue)">➤</div></div>
+          <div class="card kpi"><div><div class="lbl">Today's EPC</div><div class="val" id="kEpc">$0.00</div><div class="chg">+0%</div></div><div class="sq" style="background:var(--purple)">📈</div></div>
+          <div class="card kpi"><div><div class="lbl">Today's Leads</div><div class="val" id="kLeads">0</div><div class="chg">+0%</div></div><div class="sq" style="background:var(--green)">✓</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3 style="margin:0 0 8px">Weekly Revenue</h3><canvas id="weeklyChart" height="170"></canvas></div>
+          <div class="card"><h3 style="margin:0 0 8px">Daily Statistics (UTC)</h3><canvas id="dailyChart" height="170"></canvas></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3 style="margin:0">Featured Offers</h3><div id="featuredList"></div></div>
+          <div class="card"><h3 style="margin:0">Latest Offers</h3><div id="latestList"></div></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-offers">
+        <div class="card">
+          <h2 style="margin:0 0 12px">All Offers</h2>
+          <div class="toolbar">
+            <input id="offerSearch" placeholder="Search offer name or ID..." style="flex:1;min-width:220px" />
+            <button class="btn-outline" onclick="loadDashboard()">Refresh</button>
+          </div>
+          <div style="overflow:auto">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Visibility</th><th>Status</th><th>Type</th><th>Payout</th><th>Action</th></tr></thead>
+              <tbody id="offersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-billing">
+        <div class="grid-4">
+          <div class="card kpi"><div><div class="lbl">Total Earnings</div><div class="val" id="bTotal">$0</div></div><div class="sq" style="background:var(--amber)">$</div></div>
+          <div class="card kpi"><div><div class="lbl">Pending Balance</div><div class="val" id="bPend">$0</div></div><div class="sq" style="background:var(--blue)">⏳</div></div>
+          <div class="card kpi"><div><div class="lbl">Current Earnings</div><div class="val" id="bCurr">$0</div></div><div class="sq" style="background:var(--green)">✓</div></div>
+          <div class="card kpi"><div><div class="lbl">Rejected Balance</div><div class="val" id="bRej">$0</div></div><div class="sq" style="background:var(--red)">✕</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin:0 0 12px">Set Payment Method</h3>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+              <div><div class="lbl">PAYEE NAME</div><strong id="payeeName">Publisher</strong></div>
+              <div><div class="lbl">PAYMENT TERM</div><strong>Weekly</strong></div>
+              <div><span class="pill" id="payStatus">NOT PAYABLE</span></div>
+            </div>
+            <label style="font-size:12px;font-weight:700">BINANCE ID</label>
+            <div class="toolbar" style="margin-top:6px">
+              <input id="binanceId" placeholder="Enter your Binance ID" style="flex:1" />
+              <button class="btn" onclick="alert('Save Binance ID endpoint to Apps Script sheet.')">Save</button>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3 style="margin:0">Invoices</h3>
+              <button class="btn-outline">View All</button>
+            </div>
+            <div class="empty">No invoices found.</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3 style="margin:0 0 8px">Payment Information</h3>
+          <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0">
+            Payments are generated weekly after fraud/quality checks. Network and withdrawal fees are borne by the affiliate.
+          </p>
+        </div>
+      </section>
+
+      <section class="view" id="view-reports">
+        <div class="card">
+          <h2 id="repTitle" style="margin:0 0 12px">Reports</h2>
+          <div style="overflow:auto">
+            <table>
+              <thead><tr><th>Time</th><th>Click ID</th><th>Offer</th><th>Sub1</th><th>Payout</th><th>Status</th></tr></thead>
+              <tbody id="repBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-developer">
+        <div class="card">
+          <h2 id="devTitle" style="margin:0 0 10px">Developer</h2>
+          <p style="color:var(--muted);font-size:13px">Global S2S Postback Template:</p>
+          <code id="pbTemplate" style="display:block;padding:12px;border-radius:10px;background:var(--bg);word-break:break-all"></code>
+        </div>
+      </section>
+
+      <section class="view" id="view-campaigns"><div class="card"><div class="empty">No active bonus campaigns available right now.</div></div></section>
+      <section class="view" id="view-referrals"><div class="card"><div class="empty">Referral tracking coming soon.</div></div></section>
+      <section class="view" id="view-profile"><div class="card"><h2 style="margin:0 0 8px">Profile</h2><div id="profileBox" style="color:var(--muted)"></div></div></section>
+      <section class="view" id="view-messages"><div class="card"><div class="empty">No messages yet.</div></div></section>
+    </main>
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwm07RcjZmfCFWtDn7hdverIjyP9kMD_xA1vba6hT6-uHFLuaBc0VTZ8vDDVlqFLsUZ/exec";
+    const EXEC_URL = "https://script.google.com/macros/s/AKfycbwm07RcjZmfCFWtDn7hdverIjypP9kMD_xA1vba6hT6-uHFLuaBc0VTZ8vDDVlqFLsUZ/exec";
+    const PUB_ID = "P101";
+    let STATE = { offers: [], conversions: [], stats: {} };
 
-    let session = JSON.parse(localStorage.getItem("cpa_pub_session") || "null");
-    let offersCache = [];
+    setInterval(() => { document.getElementById("clock").textContent = new Date().toLocaleString(); }, 1000);
+    document.getElementById("themeBtn").onclick = () => document.body.classList.toggle("dark");
 
-    const el = (id) => document.getElementById(id);
+    document.querySelectorAll("[data-toggle]").forEach(b => {
+      b.onclick = () => document.getElementById(b.dataset.toggle).classList.toggle("open");
+    });
 
-    async function apiGet(params) {
-      const url = new URL(SCRIPT_URL);
-      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
-      const res = await fetch(url.toString(), { cache: "no-store" });
-      return res.json();
+    document.querySelectorAll("[data-view]").forEach(b => {
+      b.onclick = () => goView(b.dataset.view, b.dataset.tab || "");
+    });
+
+    function goView(view, tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + view)?.classList.add("active");
+      document.querySelectorAll(".nav-btn, .sub button").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(`[data-view="${view}"]`).forEach(el => {
+        if (!tab || el.dataset.tab === tab) el.classList.add("active");
+      });
+      if (view === "reports") {
+        document.getElementById("repTitle").textContent = "Reports — " + (tab || "Conversions").toUpperCase();
+        renderReports();
+      }
+      if (view === "developer") {
+        document.getElementById("devTitle").textContent = (tab || "PostBack").toUpperCase();
+        document.getElementById("pbTemplate").textContent = `${EXEC_URL}?action=postback&click_id={click_id}&payout={payout}`;
+      }
     }
 
-    function money(v) {
-      const n = Number(v || 0);
-      return "$" + n.toFixed(2);
+    function trackingUrl(offerId) {
+      return `${EXEC_URL}?action=click&offer_id=${encodeURIComponent(offerId)}&pub_id=${encodeURIComponent(PUB_ID)}&sub1=portal`;
     }
 
-    function badgeClass(status) {
-      const s = String(status || "").toLowerCase();
-      if (s.includes("approv")) return "approved";
-      if (s.includes("pend")) return "pending";
-      return "rejected";
+    function drawLineChart(canvasId, labels, data, color) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const w = c.width = c.parentElement.clientWidth - 36;
+      const h = c.height = 170;
+      ctx.clearRect(0,0,w,h);
+      ctx.strokeStyle = "#cbd5e1"; ctx.beginPath(); ctx.moveTo(28, h-26); ctx.lineTo(w-8, h-26); ctx.stroke();
+      const max = Math.max(1, ...data);
+      ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath();
+      labels.forEach((_, i) => {
+        const x = 28 + (i / Math.max(1, labels.length - 1)) * (w - 42);
+        const y = (h - 26) - ((data[i] || 0) / max) * (h - 52);
+        if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+      ctx.fillStyle = "#64748b"; ctx.font = "11px sans-serif";
+      labels.forEach((l, i) => {
+        if (i % Math.ceil(labels.length/6) === 0) {
+          const x = 28 + (i / Math.max(1, labels.length - 1)) * (w - 42);
+          ctx.fillText(l, x - 12, h - 8);
+        }
+      });
     }
 
-    function updateTrackingUrl() {
-      if (!session) return;
-      const offerId = el("offerSelect").value || "101";
-      const sub1 = encodeURIComponent(el("sub1Input").value.trim() || "test_ad1");
-      const url = `${SCRIPT_URL}?action=click&offer_id=${encodeURIComponent(offerId)}&pub_id=${encodeURIComponent(session.pub_id)}&sub1=${sub1}`;
-      el("trackingUrlBox").textContent = url;
+    function renderOffers() {
+      const q = (document.getElementById("offerSearch")?.value || "").toLowerCase();
+      const list = (STATE.offers || []).filter(o =>
+        String(o.name || "").toLowerCase().includes(q) || String(o.offer_id || "").toLowerCase().includes(q)
+      );
+      const cardHtml = o => `
+        <div class="offer-row">
+          <div>
+            <div style="font-weight:700">${o.name || "Offer " + o.offer_id} <span class="pill pub">${o.status || "Active"}</span></div>
+            <div style="font-size:12px;color:var(--muted)">#${o.offer_id} • CPA</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;color:var(--green)">$${Number(o.payout || 0).toFixed(2)}</div>
+            <a class="btn" style="padding:5px 10px;font-size:12px" href="${trackingUrl(o.offer_id)}" target="_blank" rel="noopener">View ↗</a>
+          </div>
+        </div>`;
+      document.getElementById("featuredList").innerHTML = list.slice(0,3).map(cardHtml).join("") || `<div class="empty">No offers</div>`;
+      document.getElementById("latestList").innerHTML = list.slice(0,5).map(cardHtml).join("") || `<div class="empty">No offers</div>`;
+      document.getElementById("offersTable").innerHTML = list.map(o => `
+        <tr>
+          <td>${o.offer_id}</td>
+          <td><strong>${o.name || ""}</strong></td>
+          <td><span class="pill">Public</span></td>
+          <td><span class="pill pub">${o.status || "Active"}</span></td>
+          <td>CPA</td>
+          <td><strong>$${Number(o.payout || 0).toFixed(2)}</strong></td>
+          <td><button class="btn-outline" onclick="navigator.clipboard?.writeText('${trackingUrl(o.offer_id)}');alert('Tracking link copied')">Copy Link</button></td>
+        </tr>`).join("");
     }
 
-    function renderDashboard(data) {
-      const pub = data.publisher || {};
-      const stats = data.stats || {};
-      const offers = data.offers || [];
-      const convs = data.conversions || [];
-
-      offersCache = offers;
-
-      el("welcomeTitle").textContent = `Welcome, ${pub.name || session.pub_id}`;
-      el("pubMeta").textContent = `ID: ${session.pub_id} • Status: ${pub.status || "Active"}`;
-
-      el("statClicks").textContent = stats.clicks ?? 0;
-      el("statConvs").textContent = stats.conversions ?? 0;
-      el("statPending").textContent = money(stats.pending_payout ?? 0);
-      el("statApproved").textContent = money(stats.approved_payout ?? 0);
-
-      const pbTemplate = pub.postback_url || `${SCRIPT_URL}?action=postback&click_id={click_id}`;
-      el("postbackBox").textContent = pbTemplate;
-
-      // Offers select + table
-      el("offerSelect").innerHTML = offers.length
-        ? offers.map(o => `<option value="${o.offer_id}">${o.offer_id} — ${o.name || "Offer"} (${money(o.payout)})</option>`).join("")
-        : `<option value="101">101 — Default Offer</option>`;
-
-      el("offersBody").innerHTML = offers.length
-        ? offers.map(o => `
-            <tr>
-              <td>${o.offer_id || ""}</td>
-              <td>${o.name || ""}</td>
-              <td>${money(o.payout)}</td>
-              <td><span class="badge ${badgeClass(o.status || "active")}">${o.status || "Active"}</span></td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="4" class="muted">No offers found.</td></tr>`;
-
-      // Conversions table
-      el("convsBody").innerHTML = convs.length
-        ? convs.map(c => `
-            <tr>
-              <td>${c.timestamp || ""}</td>
-              <td class="mono" style="padding:4px 8px;">${c.click_id || ""}</td>
-              <td>${c.offer_id || ""}</td>
-              <td>${c.sub1 || ""}</td>
-              <td>${money(c.payout)}</td>
-              <td>${c.ctit_sec ?? ""}</td>
-              <td><span class="badge ${badgeClass(c.status)}">${c.status || "Pending"}</span></td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="7" class="muted">No conversions yet.</td></tr>`;
-
-      updateTrackingUrl();
+    function renderReports() {
+      const rows = STATE.conversions || [];
+      document.getElementById("repBody").innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td>${r.timestamp || ""}</td>
+          <td><code>${r.click_id || ""}</code></td>
+          <td>#${r.offer_id || ""}</td>
+          <td>${r.sub1 || ""}</td>
+          <td>$${Number(r.payout || 0).toFixed(2)}</td>
+          <td><span class="pill">${r.status || "Pending"}</span></td>
+        </tr>`).join("") : `<tr><td colspan="6" class="empty">No conversions yet.</td></tr>`;
     }
 
     async function loadDashboard() {
-      if (!session) return;
-      try {
-        const data = await apiGet({
-          action: "dashboard",
-          pub_id: session.pub_id,
-          token: session.token || ""
-        });
-        if (data.status === "error") {
-          // Fallback if Apps Script uses simpler publisher stats action
-          const fallback = await apiGet({ action: "stats", pub_id: session.pub_id });
-          if (fallback.status === "error") {
-            el("pubMeta").textContent = "Backend dashboard endpoint pending — stats/clicks verified in Sheet.";
-            updateTrackingUrl();
-            return;
-          }
-          renderDashboard(fallback);
-          return;
-        }
-        renderDashboard(data);
-      } catch (err) {
-        el("pubMeta").textContent = "Unable to load dashboard data right now.";
-        updateTrackingUrl();
-      }
+      const res = await fetch(`${EXEC_URL}?action=dashboard&pub_id=${encodeURIComponent(PUB_ID)}`);
+      const data = await res.json();
+      if (data.status !== "success") return;
+      STATE = data;
+      const clicks = Number(data.stats.clicks || 0);
+      const leads = Number(data.stats.conversions || 0);
+      const pend = Number(data.stats.pending_payout || 0);
+      const appr = Number(data.stats.approved_payout || 0);
+      const total = pend + appr;
+
+      document.getElementById("pubName").textContent = data.publisher?.name || PUB_ID;
+      document.getElementById("payeeName").textContent = data.publisher?.name || PUB_ID;
+      document.getElementById("pubBadge").textContent = PUB_ID;
+      document.getElementById("topBal").textContent = `$${total.toFixed(2)}`;
+      document.getElementById("kRev").textContent = `$${total.toFixed(2)}`;
+      document.getElementById("kClk").textContent = clicks;
+      document.getElementById("kLeads").textContent = leads;
+      document.getElementById("kEpc").textContent = `$${(clicks ? total / clicks : 0).toFixed(2)}`;
+
+      document.getElementById("bTotal").textContent = `$${total}`;
+      document.getElementById("bPend").textContent = `$${pend}`;
+      document.getElementById("bCurr").textContent = `$${appr}`;
+      document.getElementById("bRej").textContent = `$0`;
+      document.getElementById("profileBox").textContent = `${data.publisher?.name || PUB_ID} (${PUB_ID}) • Status: ${data.publisher?.status || "Active"}`;
+
+      drawLineChart("weeklyChart", ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], [0,0,0,0,0,0,total], "#16a34a");
+      drawLineChart("dailyChart", ["00:00","04:00","08:00","12:00","16:00","20:00","23:00"], [0,0,0,leads,0,0,0], "#22c55e");
+      renderOffers();
+      renderReports();
     }
 
-    el("loginBtn").addEventListener("click", async () => {
-      const pub_id = el("pubId").value.trim();
-      const password = el("password").value.trim();
-      el("loginMsg").textContent = "";
-
-      if (!pub_id || !password) {
-        el("loginMsg").textContent = "Publisher ID aur password dono zaroori hain.";
-        return;
-      }
-
-      try {
-        const data = await apiGet({ action: "login", pub_id, password });
-        if (data.status === "success" || data.ok) {
-          session = { pub_id, token: data.token || "", name: data.name || pub_id };
-          localStorage.setItem("cpa_pub_session", JSON.stringify(session));
-          el("loginView").classList.add("hidden");
-          el("dashView").classList.remove("hidden");
-          await loadDashboard();
-        } else {
-          el("loginMsg").textContent = data.message || data.msg || "Invalid credentials.";
-        }
-      } catch (e) {
-        el("loginMsg").textContent = "Network error. Apps Script deployment check karein.";
-      }
-    });
-
-    el("refreshBtn").addEventListener("click", loadDashboard);
-    el("logoutBtn").addEventListener("click", () => {
-      localStorage.removeItem("cpa_pub_session");
-      session = null;
-      el("dashView").classList.add("hidden");
-      el("loginView").classList.remove("hidden");
-    });
-
-    el("offerSelect").addEventListener("change", updateTrackingUrl);
-    el("sub1Input").addEventListener("input", updateTrackingUrl);
-
-    el("copyTrackBtn").addEventListener("click", async () => {
-      await navigator.clipboard.writeText(el("trackingUrlBox").textContent);
-      el("copyMsg").textContent = "Copied!";
-      setTimeout(() => (el("copyMsg").textContent = ""), 1500);
-    });
-
-    if (session) {
-      el("loginView").classList.add("hidden");
-      el("dashView").classList.remove("hidden");
-      loadDashboard();
-    }
+    document.getElementById("offerSearch").addEventListener("input", renderOffers);
+    loadDashboard();
   </script>
 </body>
 </html>
